@@ -795,7 +795,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function httpLink(value) {
         try {
             const url = new URL(value);
-            return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+            return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
         } catch {
             return '';
         }
@@ -1620,9 +1620,14 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
 
+    let resumeReadVersion = 0;
+
     resumeFile.addEventListener(
         "change",
         function () {
+            ++resumeReadVersion;
+            uploadResult.hidden = true;
+            uploadResult.textContent = "";
             const hasFile = Boolean(resumeFile.files[0]);
 
             uploadFileName.textContent =
@@ -1638,6 +1643,7 @@ document.addEventListener("DOMContentLoaded", function () {
     removeResumeFileBtn.addEventListener(
         "click",
         function () {
+            ++resumeReadVersion;
             resumeFile.value = "";
             uploadFileName.textContent = "No file selected";
             uploadResult.hidden = true;
@@ -1651,6 +1657,7 @@ document.addEventListener("DOMContentLoaded", function () {
         "click",
         async function () {
 
+            const version = ++resumeReadVersion;
             const file = resumeFile.files[0];
 
             if (!file) {
@@ -1670,8 +1677,24 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            const fileText =
-                await file.text();
+            const showReadWarning = message => {
+                uploadResult.hidden = false;
+                uploadResult.className = "upload-result is-warning";
+                uploadResult.textContent = message;
+            };
+            if (file.size > 1024 * 1024) {
+                showReadWarning("Choose a text resume of 1 MB or less.");
+                return;
+            }
+
+            let fileText;
+            try {
+                fileText = await file.text();
+            } catch {
+                if (version === resumeReadVersion) showReadWarning("Could not read the selected file.");
+                return;
+            }
+            if (version !== resumeReadVersion) return;
 
             const plainText =
                 fileText
