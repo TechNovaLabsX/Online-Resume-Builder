@@ -47,6 +47,37 @@
     ========================== -->
     <main class="container main-container" id="mainContainer">
 
+        <section class="quick-start" aria-labelledby="quick-start-title" id="quick-start">
+            <p class="quick-kicker">START HERE · இங்கிருந்து தொடங்குங்கள்</p>
+            <h2 id="quick-start-title">What would you like to do?</h2>
+            <p class="quick-lead">Pick one task. You do not need to create an account.</p>
+            <div class="quick-choices">
+                <button type="button" data-quick="build"><strong>Build a new résumé</strong><span>Choose a layout, add your details and preview it.</span></button>
+                <button type="button" data-quick="review"><strong>Check a résumé I already have</strong><span>Review a text PDF or paste text. Nothing is uploaded.</span></button>
+                <a href="?example=1" target="_blank" rel="noopener"><strong>Try a fictional example</strong><span>Opens a separate tab so your current work stays untouched.</span></a>
+            </div>
+            <p class="quick-tamil" lang="ta">புதிய résumé உருவாக்கலாம், ஏற்கனவே உள்ளதைச் சரிபார்க்கலாம், அல்லது மாதிரியைத் திறந்து பழகலாம்.</p>
+            <ol class="quick-steps" aria-label="Steps to build a résumé">
+                <li><button type="button" data-quick="template">1. Choose a template</button></li>
+                <li><button type="button" data-quick="build">2. Fill your details</button></li>
+                <li><button type="button" data-quick="preview">3. Preview and save PDF</button></li>
+            </ol>
+            <p id="quick-ready">0 of 3 required contact fields completed.</p>
+            <p id="quick-feedback" role="status" aria-live="polite"></p>
+            <details class="quick-coach">
+                <summary>Help me write a project bullet</summary>
+                <p>Use your real work. This helper puts your words in order; it never invents a result.</p>
+                <div class="quick-coach-grid">
+                    <label for="quick-did">What did you do? <input id="quick-did" maxlength="90" placeholder="Built a quiz website"></label>
+                    <label for="quick-how">How did you do it? <input id="quick-how" maxlength="110" placeholder="Used JavaScript and tested on two devices"></label>
+                    <label for="quick-result">What happened? (optional) <input id="quick-result" maxlength="110" placeholder="12 classmates completed the practice quiz"></label>
+                </div>
+                <button type="button" data-quick="bullet">Build my bullet</button>
+                <p id="quick-bullet" role="status" aria-live="polite"></p>
+            </details>
+        </section>
+
+
         <!-- =========================
              RESUME FORM
         ========================== -->
