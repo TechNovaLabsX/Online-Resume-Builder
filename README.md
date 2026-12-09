@@ -1,5 +1,10 @@
 # Online Resume Builder
 
+## Live site and project report
+
+- [Open the live Vercel website](https://online-resume-builder-sand.vercel.app/)
+- [Download the Word project report](./docs/Project-Documentation.docx?raw=true)
+
 Build and preview a résumé with three templates, PDF printing, private ATS suggestions for text and selectable PDFs, draft backups, and keyword comparison.
 
 [Open the GitHub Pages preview](https://technovalabsx.github.io/Online-Resume-Builder/)
