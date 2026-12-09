@@ -1900,3 +1900,25 @@ a:focus-visible {
 @media(max-width:36rem){.tn-template-grid{grid-template-columns:1fr}.tn-tools .tn-template-card{grid-template-columns:auto 5rem minmax(0,1fr);align-items:center}.tn-template-card small{grid-column:3}.tn-template-thumb,.tn-thumb-compact{grid-row:span 2;min-height:55px}}
 
 .tn-ai-tips{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* First-use guide and optional project writing helper */
+.quick-start{grid-column:1/-1;background:#fff;border:1px solid #c9d8eb;border-radius:18px;padding:clamp(16px,4vw,32px);margin:18px 0 22px;color:#142745;box-shadow:0 8px 30px #102d5020}
+.quick-start h2{font-size:clamp(24px,3.8vw,40px);line-height:1.1;margin:.25em 0}
+.quick-kicker{font-weight:700;color:#1b4788;letter-spacing:.04em}
+.quick-lead,.quick-tamil{color:#395779;line-height:1.55}
+.quick-choices,.quick-coach-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.quick-choices>*,.quick-steps button,.quick-coach button{background:#edf5ff;color:#143b74;border:1px solid #9cb5d3;border-radius:12px;font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:12px;text-decoration:none}
+.quick-choices>*{display:grid;gap:5px;align-content:start}
+.quick-choices>button:first-child{background:#143f78;color:#fff;border-color:#143f78}
+.quick-choices strong{line-height:1.25}
+.quick-choices span{font-size:.9rem;line-height:1.4}
+.quick-start :is(a,button,input,summary):focus-visible{outline:3px solid #ab5b04;outline-offset:3px}
+.quick-steps{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:0}
+#quick-ready{font-weight:700;margin-bottom:6px}
+#quick-feedback,#quick-bullet{margin:6px 0;min-height:1em;white-space:pre-wrap;overflow-wrap:anywhere}
+.quick-coach{border-top:1px solid #d5dfeb;padding-top:12px}
+.quick-coach summary{cursor:pointer;font-weight:700;color:#143b74}
+.quick-coach-grid label{font-size:.92rem;font-weight:600}
+.quick-coach input{display:block;width:100%;min-height:44px;padding:9px;margin-top:4px;border:1px solid #aabbd1;border-radius:8px;background:white;color:#142745}
+@media(max-width:700px){.quick-choices,.quick-coach-grid{grid-template-columns:1fr}.quick-steps button{font-size:.875rem}.quick-start{margin:12px 0}}
+@media print{.quick-start{display:none!important}}
