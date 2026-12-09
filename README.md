@@ -3,7 +3,7 @@
 ## Live site and project report
 
 - [Open the live Vercel website](https://online-resume-builder-sand.vercel.app/)
-- [Download the Word project report](./docs/Project-Documentation.docx?raw=true)
+- [Download the Word project report](./docs/Online%20Resume%20Builder.docx?raw=true)
 
 Build and preview a résumé with three templates, PDF printing, private ATS suggestions for text and selectable PDFs, draft backups, and keyword comparison.
 
