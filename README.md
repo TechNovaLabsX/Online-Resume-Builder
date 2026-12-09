@@ -78,3 +78,5 @@ For the Python command, open `http://localhost:8000`. Python serves the files on
 ## Scope and data notes
 
 On main, PDF is an export format, not a résumé-upload format. Selectable-PDF upload is in a protected staging branch. ATS feedback is a heuristic, and the optional browser AI may be unavailable. The older standalone Resume Pro file is retained separately.
+
+Developed by Mr E HEMANATHAN
