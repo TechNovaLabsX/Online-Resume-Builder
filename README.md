@@ -1,6 +1,6 @@
 # Online Resume Builder
 
-Build and preview a résumé with three templates, PDF printing, private text-based ATS suggestions, draft backups, and keyword comparison.
+Build and preview a résumé with three templates, PDF printing, private ATS suggestions for text and selectable PDFs, draft backups, and keyword comparison.
 
 [Open the GitHub Pages preview](https://technovalabsx.github.io/Online-Resume-Builder/)
 
@@ -8,7 +8,7 @@ Build and preview a résumé with three templates, PDF printing, private text-ba
 
 - **Résumé editor:** Personal details, education, skills, projects, certifications, achievements, and languages.
 - **Templates and print:** Visual layout chooser, live preview, and browser Print/Save as PDF.
-- **Review and drafts:** Local ATS rule-based recommendations for pasted text or supported text files, optional ready browser AI, job keyword comparison, and draft import/export.
+- **Review and drafts:** Local ATS rule-based recommendations for pasted text, supported text files, or selectable PDFs, optional ready browser AI, job keyword comparison, and draft import/export.
 
 ## Stack and tools
 
@@ -72,11 +72,11 @@ For the Python command, open `http://localhost:8000`. Python serves the files on
 ## How to use
 
 1. Choose a layout and enter résumé details. Check the preview and choose Print/Save as PDF.
-2. Use ATS Resume Check to paste selectable text or choose an accepted TXT, Markdown, or HTML file.
+2. Use ATS Resume Check to paste selectable text or choose a selectable PDF, TXT, Markdown, or HTML file.
 3. Use local drafts only on a trusted device; export a backup if needed.
 
 ## Scope and data notes
 
-On main, PDF is an export format, not a résumé-upload format. Selectable-PDF upload is in a protected staging branch. ATS feedback is a heuristic, and the optional browser AI may be unavailable. The older standalone Resume Pro file is retained separately.
+Selectable PDFs are supported up to 5 MB and 20 pages. The pinned PDF.js reader requires an internet connection to load its code; the résumé and extracted text stay in this browser and are not sent to a server. For encrypted, scanned, or Word files, paste the selectable or OCR-extracted text. TXT, Markdown, and HTML uploads are limited to 1 MB. ATS feedback is a heuristic, and the optional browser AI may be unavailable. The older standalone Resume Pro file is retained separately.
 
 Developed by Mr E HEMANATHAN
