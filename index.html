@@ -52,9 +52,9 @@
             <h2 id="quick-start-title">What would you like to do?</h2>
             <p class="quick-lead">Pick one task. You do not need to create an account.</p>
             <div class="quick-choices">
-                <button type="button" data-quick="build"><strong>Build a new résumé</strong><span>Choose a layout, add your details and preview it.</span></button>
-                <button type="button" data-quick="review"><strong>Check a résumé I already have</strong><span>Review a text PDF or paste text. Nothing is uploaded.</span></button>
-                <a href="?example=1" target="_blank" rel="noopener"><strong>Try a fictional example</strong><span>Opens a separate tab so your current work stays untouched.</span></a>
+                <button type="button" data-quick="build"><svg class="quick-task-icon" data-kind="work" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h9l3 3v13H6z M14 4v4h4 M9 12h6 M9 16h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Build a new résumé</strong><span>Choose a layout, add your details and preview it.</span></button>
+                <button type="button" data-quick="review"><svg class="quick-task-icon" data-kind="review" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12l4 4 10-10 M19 13v7H4V5h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Check a résumé I already have</strong><span>Review a text PDF or paste text. Nothing is uploaded.</span></button>
+                <a href="?example=1" target="_blank" rel="noopener"><svg class="quick-task-icon" data-kind="sample" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h10 M9 4v7l-5 7q-1 2 1 2h14q2 0 1-2l-5-7V4 M8 16h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Try a fictional example</strong><span>Opens a separate tab so your current work stays untouched.</span></a>
             </div>
             <p class="quick-tamil" lang="ta">புதிய résumé உருவாக்கலாம், ஏற்கனவே உள்ளதைச் சரிபார்க்கலாம், அல்லது மாதிரியைத் திறந்து பழகலாம்.</p>
             <ol class="quick-steps" aria-label="Steps to build a résumé">
@@ -64,6 +64,15 @@
             </ol>
             <p id="quick-ready">0 of 3 required contact fields completed.</p>
             <p id="quick-feedback" role="status" aria-live="polite"></p>
+            <details id="resume-section-map" class="quick-coach">
+                <summary>Jump to a section or check what is still blank</summary>
+                <p>Every section in this list is optional. Choose only what is relevant to your résumé.</p>
+                <ul id="resume-section-list" class="resume-section-list"></ul>
+                <p class="resume-section-actions">
+                    <button type="button" id="resume-next-blank">Find the next blank section</button>
+                </p>
+                <p id="resume-section-message" role="status"></p>
+            </details>
             <details class="quick-coach">
                 <summary>Help me write a project bullet</summary>
                 <p>Use your real work. This helper puts your words in order; it never invents a result.</p>

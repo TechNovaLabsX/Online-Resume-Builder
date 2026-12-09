@@ -1922,3 +1922,16 @@ a:focus-visible {
 .quick-coach input{display:block;width:100%;min-height:44px;padding:9px;margin-top:4px;border:1px solid #aabbd1;border-radius:8px;background:white;color:#142745}
 @media(max-width:700px){.quick-choices,.quick-coach-grid{grid-template-columns:1fr}.quick-steps button{font-size:.875rem}.quick-start{margin:12px 0}}
 @media print{.quick-start{display:none!important}}
+
+.resume-section-list { list-style: none; margin: .5rem 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(10rem,100%),1fr)); gap: .5rem; }
+.resume-section-list li { display: grid; grid-template-columns: minmax(0,1fr); gap: .2rem; }
+.resume-section-list span { font-size: .88rem; }
+.form-section h3[tabindex="-1"] { scroll-margin-top: 6rem; }
+.resume-section-actions button, .resume-section-list button { min-height: 44px; }
+
+/* Color reinforces visible task labels, never substitutes for them. */
+.quick-start .quick-task-icon { display:block; flex:none; margin:0 0 .3rem; padding:.3rem; box-sizing:content-box; border-radius:.6rem; }
+.quick-start .quick-task-icon[data-kind="work"] { background:#dbf4fc; color:#075369; }
+.quick-start .quick-task-icon[data-kind="review"] { background:#f0e7ff; color:#5d2c94; }
+.quick-start .quick-task-icon[data-kind="sample"] { background:#fceacb; color:#74480b; }
+@media (forced-colors:active) { .quick-start .quick-task-icon { color:CanvasText; border:1px solid CanvasText; } }

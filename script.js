@@ -2183,3 +2183,52 @@ document.addEventListener("DOMContentLoaded", function () {
  }
  buildStatus();
 })();
+
+/* Optional section navigator: no persistence or network use. */
+(() => {
+  'use strict';
+  const list = document.getElementById('resume-section-list');
+  if (!list) return;
+  const feedback = document.getElementById('resume-section-message');
+  const fields = Array.from(document.querySelectorAll('.form-section h3'))
+    .filter(h => !h.textContent.includes('Personal Details'))
+    .map(heading => ({ heading, card: heading.closest('.form-card') }))
+    .filter(entry => entry.card)
+    .map(entry => {
+      const name = entry.heading.textContent.trim().replace(/^[^A-Za-z]+/, '');
+      entry.heading.tabIndex = -1;
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      const status = document.createElement('span');
+      button.type = 'button';
+      button.textContent = name;
+      row.append(button, status);
+      list.append(row);
+      const focus = () => {
+        const back = document.getElementById('backFromAtsBtn');
+        if (back && back.getClientRects().length) back.click();
+        if (!entry.heading.getClientRects().length) {
+          const editorBack = document.querySelector('.preview-section button.back-btn:not(#backFromAtsBtn)');
+          if (editorBack && editorBack.getClientRects().length) editorBack.click();
+        }
+        entry.heading.focus();
+        entry.heading.scrollIntoView({ block: 'start' });
+      };
+      button.addEventListener('click', focus);
+      return { ...entry, name, status, focus };
+    });
+  const hasData = entry => Array.from(entry.card.querySelectorAll('input, textarea'))
+    .some(control => !control.disabled && ['text', 'url', 'number', 'textarea'].includes(control.type) && control.value.trim());
+  const refresh = () => fields.forEach(entry => {
+    entry.status.textContent = hasData(entry) ? 'Has details' : 'Blank · optional';
+  });
+  document.getElementById('resume-section-map').addEventListener('toggle', refresh);
+  document.getElementById('mainContainer').addEventListener('input', refresh);
+  document.getElementById('resume-next-blank').addEventListener('click', () => {
+    refresh();
+    const blank = fields.find(entry => !hasData(entry));
+    feedback.textContent = blank ? blank.name + ' is blank. You can leave it blank.' : 'All optional sections have details.';
+    if (blank) blank.focus();
+  });
+  refresh();
+})();
