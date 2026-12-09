@@ -792,6 +792,15 @@ document.addEventListener("DOMContentLoaded", function () {
        UPDATE LINKS
     ===================================================== */
 
+    function httpLink(value) {
+        try {
+            const url = new URL(value);
+            return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+        } catch {
+            return '';
+        }
+    }
+
     function updateLink(
         elementId,
         url,
@@ -805,9 +814,10 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        if (url) {
+        const safeUrl = httpLink(url);
+        if (safeUrl) {
 
-            link.href = url;
+            link.href = safeUrl;
             link.textContent = defaultText;
             link.style.display = "inline";
 
@@ -1007,9 +1017,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
             const link =
-                item.querySelector(
+                httpLink(item.querySelector(
                     'input[name="projectLink[]"]'
-                )?.value.trim() || "";
+                )?.value.trim() || "");
 
 
             const description =
@@ -1151,9 +1161,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
             const link =
-                item.querySelector(
+                httpLink(item.querySelector(
                     'input[name="certificateLink[]"]'
-                )?.value.trim() || "";
+                )?.value.trim() || "");
 
 
             if (
