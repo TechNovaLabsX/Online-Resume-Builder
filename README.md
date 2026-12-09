@@ -1,32 +1,80 @@
 # Online Resume Builder
 
-A browser-based resume builder for students and job seekers.
+Build and preview a résumé with three templates, PDF printing, private text-based ATS suggestions, draft backups, and keyword comparison.
 
-## Files
+[Open the GitHub Pages preview](https://technovalabsx.github.io/Online-Resume-Builder/)
 
-- `index.html` - Resume form, preview, ATS tools, and page structure.
-- `style.css` - Blue modern interface, responsive layout, animations, and print styles.
-- `script.js` - Resume generation, dynamic sections, ATS scoring, upload checking, PDF printing, and navigation.
+## Modules and functionality
 
-## Use
+- **Résumé editor:** Personal details, education, skills, projects, certifications, achievements, and languages.
+- **Templates and print:** Visual layout chooser, live preview, and browser Print/Save as PDF.
+- **Review and drafts:** Local ATS rule-based recommendations for pasted text or supported text files, optional ready browser AI, job keyword comparison, and draft import/export.
 
-1. Open `index.html` in a browser.
-2. Enter your personal, education, skills, project, certification, achievement, and language details.
-3. Select **Next: Resume Preview**.
-4. Use **Download PDF** and choose **Save as PDF** in the browser print dialog.
+## Stack and tools
 
-## ATS Check
+- HTML5 (page structure), CSS3 (responsive design), and vanilla JavaScript (behavior).
+- Browser DOM, native Print, localStorage and JSON drafts, optional on-device browser LanguageModel API.
+- GitHub for source control and GitHub Pages for this preview. No package installation or build is needed for the main frontend.
 
-Use **ATS Resume Check** in the top navigation to open the separate ATS page. Upload a text-based resume file and select **Check upload**.
+## Source files
 
-Supported upload formats:
+| File | Purpose |
+| --- | --- |
+| `index.html` | Page structure and accessible controls |
+| `style.css` | Layout, component styles, and responsive rules |
+| `script.js` | Input handling, user interface logic, and feature modules |
 
-- `.txt`
-- `.md`
-- `.html`
+## Functions and classes
 
-The checker reviews contact details, summary/profile, skills, experience/projects, education, and readable content length.
+| Key function | Responsibility |
+| --- | --- |
+| `generateResume()` | Builds preview output from entered fields. |
+| `updateLink()` | Shows validated HTTP(S) profile links. |
+| `resumeTextFindings()` | Builds actionable ATS-oriented text suggestions. |
+| `reviewResumeText()` | Connects review inputs with the checklist UI. |
+| `capture()` | Collects editable draft values. |
+| `validDraft()` | Validates imported draft data. |
 
-## Notes
+**CSS classes:** `.form-section`, `.resume-preview`, `.upload-checker`. **JavaScript:** the main app uses functions and browser events, not custom JavaScript classes.
 
-This is a client-side application. No server or installation is required. PDF creation uses the browser's built-in print-to-PDF feature.
+<details>
+<summary>Named functions in script.js</summary>
+
+`escapeHTML()`, `getValue()`, `splitValues()`, `updateEducationNumbers()`, `updateProjectNumbers()`, `updateCertificationNumbers()`, `generateResume()`, `httpLink()`, `updateLink()`, `generateEducationPreview()`, `generateProjectPreview()`, `generateCertificationPreview()`, `clearAiReview()`, `offerAiReview()`, `resumeTextFindings()`, `reviewResumeText()`, `keywords()`, `setMode()`, `capture()`, `validDraft()`, `apply()`, `review()`
+
+</details>
+
+## Flow diagram
+
+```mermaid
+flowchart TD
+    A["Select a résumé template"] --> B
+    B["Enter and validate details"] --> C
+    C["Build live preview"] --> D
+    D["Print or save as PDF"] --> E
+    E["Optionally review résumé text"]
+```
+
+## Run locally
+
+1. Clone this repository or use **Code → Download ZIP** and extract it.
+2. Open the folder in VS Code. Serve it with a local static server (for example, VS Code Live Server or Python's built-in server if Python is installed).
+3. Open the local address in a modern browser; no API key is required for the main frontend.
+
+```bash
+git clone https://github.com/TechNovaLabsX/Online-Resume-Builder.git
+cd Online-Resume-Builder
+python3 -m http.server 8000
+```
+
+For the Python command, open `http://localhost:8000`. Python serves the files only; it is not an application backend.
+
+## How to use
+
+1. Choose a layout and enter résumé details. Check the preview and choose Print/Save as PDF.
+2. Use ATS Resume Check to paste selectable text or choose an accepted TXT, Markdown, or HTML file.
+3. Use local drafts only on a trusted device; export a backup if needed.
+
+## Scope and data notes
+
+On main, PDF is an export format, not a résumé-upload format. Selectable-PDF upload is in a protected staging branch. ATS feedback is a heuristic, and the optional browser AI may be unavailable. The older standalone Resume Pro file is retained separately.
