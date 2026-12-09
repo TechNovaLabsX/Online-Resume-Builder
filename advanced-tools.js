@@ -23,22 +23,30 @@
   const panel = document.createElement('section');
   panel.className = 'tn-tools';
   panel.setAttribute('aria-labelledby','tn-resume-tools');
-  panel.innerHTML = '<h2 id="tn-resume-tools">Resume workspace</h2><p>Drafts include your contact details. Only save or export on a device you trust.</p>'+
+  panel.innerHTML = '<h2 id="tn-resume-tools">1. Choose your resume template</h2><p>Pick a layout, add your details below, then preview and save as PDF.</p>'+
+    '<fieldset class="tn-template-fieldset"><legend class="tn-visually-hidden">Resume templates</legend><div class="tn-template-grid">'+
+    [['standard','Modern','Clear, spacious sections'],['classic','Classic','Traditional serif headings'],['compact','Compact','More content per page']].map(([id,name,hint])=>
+      '<label class="tn-template-card"><input name="tn-template" type="radio" value="'+id+'"'+(id==='standard'?' checked':'')+'><span class="tn-template-thumb tn-thumb-'+id+'" aria-hidden="true"><span></span><span></span><span></span><span></span></span><strong>'+name+'</strong><small>'+hint+'</small></label>').join('')+
+    '</div></fieldset><p><button type="button" data-action="open-review">Review an existing resume</button></p>'+
+    '<details><summary>Draft and editing tools</summary><p>Drafts include contact details. Save or export on a device you trust.</p>'+
     '<div class="tn-actions"><button type="button" data-action="save">Save local draft</button><button type="button" data-action="restore">Restore draft</button><button type="button" data-action="delete">Delete saved draft</button><button type="button" data-action="export">Export JSON</button></div>'+
     '<label>Import draft JSON <input type="file" accept=".json,application/json" data-import></label>'+
-    '<label>Resume layout <select data-mode><option value="standard">Standard</option><option value="classic">Classic</option><option value="compact">Compact</option></select></label>'+
+
     '<details><summary>Compare against a job description</summary><label>Paste the description<textarea data-job rows="4" maxlength="20000"></textarea></label><button type="button" data-action="match">Compare keywords</button><p data-match aria-live="polite"></p></details>'+
-    '<button type="button" data-action="review">Review for editing issues</button><ul data-review aria-live="polite"></ul><p role="status" data-status></p>';
+    '<button type="button" data-action="review">Review for editing issues</button><ul data-review aria-live="polite"></ul></details><p role="status" data-status></p>';
   editor.querySelector('.section-heading').after(panel);
-  const q = sel => panel.querySelector(sel), mode = q('[data-mode]'), status = q('[data-status]');
+  const q = sel => panel.querySelector(sel), status = q('[data-status]');
+  const templates=[...panel.querySelectorAll('input[name="tn-template"]')];
   function setMode(value) {
-    mode.value = modes.includes(value) ? value : 'standard';
-    preview.dataset.tnLayout = mode.value;
+    const layout=modes.includes(value)?value:'standard';
+    templates.forEach(choice=>{choice.checked=choice.value===layout;});
+    preview.dataset.tnLayout=layout;
   }
-  mode.addEventListener('change', () => setMode(mode.value));
+  templates.forEach(choice=>choice.addEventListener('change',()=>setMode(choice.value)));
+  setMode('standard');
   $('resetBtn').addEventListener('click', () => setTimeout(()=>setMode('standard')));
   function capture() {
-    return {version:1,mode:mode.value,fields:Object.fromEntries(fields.map(f=>[f.id,f.value])),
+    return {version:1,mode:preview.dataset.tnLayout,fields:Object.fromEntries(fields.map(f=>[f.id,f.value])),
       sections:groups.map(([id])=>[...$(id).querySelectorAll('.dynamic-item')].map(item=>[...item.querySelectorAll('input,textarea')].map(f=>f.value)))};
   }
   function validDraft(d) {
@@ -80,7 +88,10 @@
     const action=e.target.closest('[data-action]')?.dataset.action;
     if(!action)return;
     try {
-      if(action==='save'){
+      if(action==='open-review'){
+        $('navAtsBtn').click();
+        $('uploadCheckBtn').focus({preventScroll:true});
+      } else if(action==='save'){
         const d=capture();if(!validDraft(d))throw new Error('Draft exceeds the limit of 40 entries per section or 20,000 characters per field.');
         localStorage.setItem(key,JSON.stringify(d));say('Draft saved on this browser.');
       } else if(action==='restore'){

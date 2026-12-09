@@ -18,3 +18,20 @@
 @media(prefers-reduced-motion:no-preference){.tn-tools,.tn-tools li{animation:tn-enter .23s ease-out both}.tn-tools button{transition:background-color .15s,color .15s}.tn-tools button:hover:not([aria-pressed=true]){background:#e7f0fd}@keyframes tn-enter{from{opacity:0;transform:translateY(.3rem)}to{opacity:1;transform:translateY(0)}}}
 @media(prefers-reduced-motion:reduce){.tn-tools,.tn-tools *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.tn-tools{display:none!important}}
+
+.tn-template-fieldset{padding:0;border:0;margin:0;min-width:0}
+.tn-template-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.tn-tools .tn-template-card{display:grid;gap:.35rem;align-content:start;border:1px solid #7d96bb;border-radius:.75rem;background:white;padding:.65rem;cursor:pointer;margin:0}
+.tn-template-card:has(input:checked){outline:2px solid #204589;background:#eef4ff}
+.tn-tools .tn-template-card input:not([type=checkbox]){width:auto;display:inline;margin:0;accent-color:#204589}
+.tn-template-card small{font-weight:500}
+.tn-template-thumb{display:grid;align-content:start;gap:.28rem;min-height:75px;padding:.45rem;border:1px solid #bacbdd;border-radius:.25rem;background:#f9fbff}
+.tn-template-thumb span{height:.25rem;background:#657d9e;border-radius:.15rem;width:85%}
+.tn-template-thumb span:first-child{height:.45rem;width:55%;background:#2355a1}
+.tn-thumb-classic{border-top:4px solid #162d51}.tn-thumb-classic span:first-child{margin:auto}
+.tn-thumb-compact{gap:.16rem;min-height:75px}.tn-thumb-compact span{width:98%}
+.tn-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tn-paste{margin:1rem 0}.tn-paste label{display:block;margin:.5rem 0}.tn-paste textarea{display:block;width:100%;max-width:42rem;min-height:8rem;padding:.5rem;font:inherit}
+@media(max-width:36rem){.tn-template-grid{grid-template-columns:1fr}.tn-tools .tn-template-card{grid-template-columns:auto 5rem minmax(0,1fr);align-items:center}.tn-template-card small{grid-column:3}.tn-template-thumb,.tn-thumb-compact{grid-row:span 2;min-height:55px}}
+
+.tn-ai-tips{white-space:pre-wrap;overflow-wrap:anywhere}

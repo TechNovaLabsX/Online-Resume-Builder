@@ -797,7 +797,8 @@
 
                 <div>
                     <h3>Check an existing resume</h3>
-                    <p>Upload a text-based resume file to scan it for ATS basics.</p>
+                    <p>Get private, rule-based editing suggestions. Your resume stays in this browser and is not saved or uploaded to a server.</p>
+                    <p>Choose a TXT, Markdown, or HTML file up to 1 MB. For a PDF or Word document, copy its selectable text into the paste field below. Scanned PDFs aren’t supported here.</p>
                 </div>
 
                 <div class="upload-controls">
@@ -829,7 +830,21 @@
                 </div>
 
                 <p id="uploadFileName" class="upload-file-name">No file selected</p>
+                <details class="tn-paste">
+                    <summary>Paste resume text instead</summary>
+                    <label for="resumeTextPaste">Resume text</label>
+                    <textarea id="resumeTextPaste" rows="6" maxlength="30000" autocomplete="off" spellcheck="false"></textarea>
+                    <div class="tn-actions">
+                        <button type="button" id="checkResumeText" class="upload-check-btn">Review pasted text</button>
+                        <button type="button" id="clearResumeText" class="remove-file-btn">Clear pasted text</button>
+                    </div>
+                </details>
                 <div id="uploadResult" class="upload-result" role="status" aria-live="polite" hidden></div>
+                <div id="localReviewPanel" hidden>
+                    <p>Optional: ask this browser’s installed AI model for editing tips. It uses this device, not a cloud service. Check every suggestion before using it.</p>
+                    <button type="button" id="localReviewBtn" class="upload-check-btn" disabled>Get on-device AI tips</button>
+                    <p class="tn-ai-tips" id="localReviewResult" role="status"></p>
+                </div>
             </div>
 
 
