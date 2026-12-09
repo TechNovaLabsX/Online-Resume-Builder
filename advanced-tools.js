@@ -107,13 +107,16 @@
       }
     } catch(err){say(err instanceof SyntaxError?'This is not valid JSON.':err.message||'Could not complete the action.');}
   });
+  let importVersion=0;
   q('[data-import]').addEventListener('change',async e=>{
+    const version=++importVersion;
     const file=e.target.files[0];e.target.value='';if(!file)return;
     try {
       if(file.size>300000)throw new Error('Choose a JSON file under 300 KB.');
-      const d=JSON.parse(await file.text());
+      const raw=await file.text(); if(version!==importVersion)return;
+      const d=JSON.parse(raw);
       if(!validDraft(d))throw new Error('Unsupported or too large draft.');
       if(confirm('Replace the current editor contents with this JSON draft?')){apply(d);say('Draft imported.');}
-    } catch(err){say(err instanceof SyntaxError?'This is not valid JSON.':err.message||'Could not read draft.');}
+    } catch(err){if(version===importVersion)say(err instanceof SyntaxError?'This is not valid JSON.':err.message||'Could not read draft.');}
   });
 })();
