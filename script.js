@@ -1620,7 +1620,15 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
 
-    let resumeReadVersion = 0;
+    let resumeReadVersion = 0, pdfReviewController = null;
+
+    function invalidateResumeReview() {
+        ++resumeReadVersion;
+        pdfReviewController?.abort();
+        pdfReviewController = null;
+        clearAiReview();
+        return resumeReadVersion;
+    }
     const aiPanel = document.getElementById("localReviewPanel");
     const aiButton = document.getElementById("localReviewBtn");
     const aiResult = document.getElementById("localReviewResult");
@@ -1681,8 +1689,7 @@ document.addEventListener("DOMContentLoaded", function () {
     resumeFile.addEventListener(
         "change",
         function () {
-            ++resumeReadVersion;
-            clearAiReview();
+            invalidateResumeReview();
             uploadResult.hidden = true;
             uploadResult.textContent = "";
             const hasFile = Boolean(resumeFile.files[0]);
@@ -1700,8 +1707,7 @@ document.addEventListener("DOMContentLoaded", function () {
     removeResumeFileBtn.addEventListener(
         "click",
         function () {
-            ++resumeReadVersion;
-        clearAiReview();
+            invalidateResumeReview();
             resumeFile.value = "";
             uploadFileName.textContent = "No file selected";
             uploadResult.hidden = true;
@@ -1711,77 +1717,161 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
 
-    uploadCheckBtn.addEventListener(
-        "click",
-        async function () {
+    // Use the same pinned PDF.js build as the quiz app. Only library code is
+    // fetched; getDocument receives local bytes, never a document URL.
+    const resumePdfBase = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/";
+    const resumePdfBytes = 5 * 1024 * 1024;
+    const resumePdfPages = 20;
+    const resumePdfText = 60000;
+    const defaultPdfLoader = () => import(resumePdfBase + "pdf.min.mjs");
 
-            const version = ++resumeReadVersion;
-            clearAiReview();
-            const file = resumeFile.files[0];
+    class ResumePdfError extends Error {}
 
-            if (!file) {
-                uploadResult.hidden = false;
-                uploadResult.className = "upload-result is-warning";
-                uploadResult.textContent = "Choose a .txt, .md, or .html resume file first.";
-                return;
-            }
-
-            const extension =
-                file.name.split(".").pop().toLowerCase();
-
-            if (!["txt", "md", "html"].includes(extension)) {
-                uploadResult.hidden = false;
-                uploadResult.className = "upload-result is-warning";
-                uploadResult.textContent = "This browser checker supports text-based resume files: .txt, .md, and .html.";
-                return;
-            }
-
-            const showReadWarning = message => {
-                uploadResult.hidden = false;
-                uploadResult.className = "upload-result is-warning";
-                uploadResult.textContent = message;
-            };
-            if (file.size > 1024 * 1024) {
-                showReadWarning("Choose a text resume of 1 MB or less.");
-                return;
-            }
-
-            let fileText;
-            try {
-                fileText = await file.text();
-            } catch {
-                if (version === resumeReadVersion) showReadWarning("Could not read the selected file.");
-                return;
-            }
-            if (version !== resumeReadVersion) return;
-
-            reviewResumeText(fileText, extension === "html");
+    async function readResumePdf(file, signal, loadPdf = defaultPdfLoader, waitMs = 25000) {
+        let live = true, timeout, task, cancel;
+        const stopped = () => {
+            if (!live || signal.aborted) throw new ResumePdfError("PDF review cancelled.");
+        };
+        const interrupt = new Promise((_, reject) => {
+            cancel = () => reject(new ResumePdfError("PDF review cancelled."));
+            if (signal.aborted) cancel();
+            else signal.addEventListener("abort", cancel, { once: true });
+            timeout = setTimeout(() => reject(new ResumePdfError("PDF reading timed out. Try a shorter PDF or paste the text.")), waitMs);
+        });
+        try {
+            return await Promise.race([interrupt, (async () => {
+                stopped();
+                if (file.size > resumePdfBytes) throw new ResumePdfError("Choose a PDF of 5 MB or less.");
+                const bytes = new Uint8Array(await file.arrayBuffer());
+                stopped();
+                if (bytes.length > resumePdfBytes) throw new ResumePdfError("Choose a PDF of 5 MB or less.");
+                if (bytes.length < 5 || ![37, 80, 68, 70, 45].every((n, i) => bytes[i] === n)) {
+                    throw new ResumePdfError("This file does not look like a valid PDF.");
+                }
+                let pdf;
+                try { pdf = await loadPdf(); }
+                catch { throw new ResumePdfError("Could not load the PDF reader. Check your connection or paste the resume text."); }
+                stopped();
+                pdf.GlobalWorkerOptions.workerSrc = resumePdfBase + "pdf.worker.min.mjs";
+                task = pdf.getDocument({
+                    data: bytes, withCredentials: false, disableAutoFetch: true,
+                    disableRange: true, disableStream: true, isEvalSupported: false,
+                    useSystemFonts: false, useWasm: false
+                });
+                // Reject encrypted files rather than prompting for a password.
+                let rejectPassword;
+                const encrypted = new Promise((_, reject) => { rejectPassword = reject; });
+                task.onPassword = () => rejectPassword(new ResumePdfError("Password-protected PDFs are not supported. Paste the text or choose an unprotected copy."));
+                const doc = await Promise.race([task.promise, encrypted]);
+                stopped();
+                if (!Number.isInteger(doc.numPages) || doc.numPages < 1 || doc.numPages > resumePdfPages) {
+                    throw new ResumePdfError("Choose a PDF with 20 pages or fewer.");
+                }
+                let text = "", partial = false;
+                for (let i = 1; i <= doc.numPages && !partial; i++) {
+                    const page = await doc.getPage(i);
+                    try {
+                        stopped();
+                        const content = await page.getTextContent();
+                        stopped();
+                        for (const item of content.items) {
+                            if (typeof item.str !== "string") continue;
+                            const chunk = item.str + (item.hasEOL ? "\n" : " ");
+                            const room = resumePdfText - text.length;
+                            text += chunk.slice(0, room);
+                            if (chunk.length >= room) { partial = true; break; }
+                        }
+                        if (!partial && text.length < resumePdfText) text += "\n";
+                    } finally {
+                        if (live && !signal.aborted) page.cleanup();
+                    }
+                }
+                if (!/[\p{L}\p{N}]/u.test(text)) {
+                    throw new ResumePdfError("No selectable text was found. Scanned PDFs need OCR; paste extracted text to use this checklist.");
+                }
+                return { text, partial };
+            })()]);
+        } finally {
+            live = false;
+            clearTimeout(timeout);
+            signal.removeEventListener("abort", cancel);
+            if (task) void Promise.resolve().then(() => task.destroy()).catch(() => {});
         }
-    );
+    }
+
+    uploadCheckBtn.addEventListener("click", async function () {
+        const version = invalidateResumeReview();
+        const file = resumeFile.files[0];
+        const showWarning = message => {
+            uploadResult.hidden = false;
+            uploadResult.className = "upload-result is-warning";
+            uploadResult.textContent = message;
+        };
+        if (!file) {
+            showWarning("Choose a PDF, TXT, Markdown, or HTML resume file first.");
+            return;
+        }
+        const extension = file.name.split(".").pop().toLowerCase();
+        if (!["pdf", "txt", "md", "html"].includes(extension)) {
+            showWarning("Choose a PDF, TXT, Markdown, or HTML file. For a Word document, paste its text below.");
+            return;
+        }
+        if (file.size > (extension === "pdf" ? resumePdfBytes : 1024 * 1024)) {
+            showWarning(extension === "pdf" ? "Choose a PDF of 5 MB or less." : "Choose a text resume of 1 MB or less.");
+            return;
+        }
+
+        let fileText, partial = false;
+        try {
+            if (extension === "pdf") {
+                uploadResult.hidden = false;
+                uploadResult.className = "upload-result";
+                uploadResult.textContent = "Reading PDF text on this device…";
+                pdfReviewController = new AbortController();
+                const result = await readResumePdf(file, pdfReviewController.signal);
+                fileText = result.text;
+                partial = result.partial;
+            } else {
+                fileText = await file.text();
+            }
+        } catch (err) {
+            if (version === resumeReadVersion) {
+                showWarning(err instanceof ResumePdfError ? err.message : extension === "pdf"
+                    ? "Could not read this PDF. Try another PDF or paste the selectable text."
+                    : "Could not read the selected file.");
+            }
+            return;
+        } finally {
+            if (version === resumeReadVersion) pdfReviewController = null;
+        }
+        if (version !== resumeReadVersion) return;
+        reviewResumeText(fileText, extension === "html");
+        if (partial) {
+            const note = document.createElement("p");
+            note.textContent = "Only the first 60,000 characters were reviewed.";
+            uploadResult.append(note);
+        }
+    });
 
     const pasteBox = document.getElementById("resumeTextPaste");
     pasteBox.addEventListener("input", () => {
-        ++resumeReadVersion;
-        clearAiReview();
+        invalidateResumeReview();
         uploadResult.hidden = true;
         uploadResult.textContent = "";
     });
     document.getElementById("checkResumeText").addEventListener("click", () => {
-        ++resumeReadVersion;
-        clearAiReview();
+        invalidateResumeReview();
         reviewResumeText(pasteBox.value);
     });
     document.getElementById("clearResumeText").addEventListener("click", () => {
-        ++resumeReadVersion;
-        clearAiReview();
+        invalidateResumeReview();
         pasteBox.value = "";
         uploadResult.hidden = true;
         uploadResult.textContent = "";
         pasteBox.focus();
     });
     backFromAtsBtn.addEventListener("click", () => {
-        ++resumeReadVersion;
-        clearAiReview();
+        invalidateResumeReview();
         pasteBox.value = "";
         resumeFile.value = "";
         uploadFileName.textContent = "No file selected";
