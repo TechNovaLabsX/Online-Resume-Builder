@@ -2124,3 +2124,62 @@ document.addEventListener("DOMContentLoaded", function () {
     } catch(err){if(version===importVersion)say(err instanceof SyntaxError?'This is not valid JSON.':err.message||'Could not read draft.');}
   });
 })();
+/* First-use tasks: no storage and no application-specific data leaves the browser. */
+(() => {
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const panel=$('quick-start'); if(!panel)return;
+ const fields=['fullName','email','phone'];
+ const feedback=$('quick-feedback');
+ const say=text=>{feedback.textContent=text;};
+ function buildStatus(){
+  const filled=fields.filter(id=>$(id).value.trim()&&$(id).validity.valid).length;
+  $('quick-ready').textContent=filled===3
+   ?'Contact details ready. Add relevant skills or projects, then preview your résumé.'
+   :filled+' of 3 required contact fields completed.';
+ }
+ function choose(id){const el=$(id);if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true});}}
+ function showEditor(){
+  if($('uploadChecker').getClientRects().length)$('backFromAtsBtn').click();
+  const el=$('fullName');if(!el.getClientRects().length){
+   const back=document.querySelector('.preview-section button.back-btn:not(#backFromAtsBtn)');
+   if(back?.getClientRects().length)back.click();
+  }
+ }
+ const clean=id=>$(id).value.trim().replace(/\s+/g,' ').replace(/[.!?]+$/,'');
+ panel.addEventListener('click',event=>{
+  const step=event.target.closest('[data-quick]')?.dataset.quick;
+  if(step==='review'){
+   $('navAtsBtn').click();choose('resumeFile');
+   say('Choose a selectable PDF or open the paste option for text from a scanned document.');
+  }else if(step==='build'){
+   showEditor();choose('fullName');say('Start with name, email and phone. Other sections can be filled as needed.');
+  }else if(step==='template'){
+   showEditor();const radio=document.querySelector('input[name="tn-template"]:checked');
+   radio?.closest('label')?.scrollIntoView({block:'center'});radio?.focus({preventScroll:true});
+   say('Choose Modern, Classic or Compact before previewing. You can switch layouts later.');
+  }else if(step==='preview'){
+   showEditor();const missing=fields.find(id=>!$(id).value.trim()||!$(id).validity.valid);
+   if(missing){choose(missing);say('Complete your name, valid email and phone before previewing.');return;}
+   $('generateResumeBtn').click();
+  }else if(step==='bullet'){
+   const action=clean('quick-did'), how=clean('quick-how'), result=clean('quick-result');
+   $('quick-bullet').textContent=action&&how
+     ?action+' — '+how+(result?'. Result: '+result+'.':'.')
+     :'Add what you did and how you did it. A verified result is optional.';
+  }
+ });
+ fields.forEach(id=>$(id).addEventListener('input',buildStatus));
+ $('resetBtn').addEventListener('click',()=>setTimeout(buildStatus));
+ const fictitious={
+  fullName:'Alex Sample',jobTitle:'Junior Frontend Developer',email:'alex@example.invalid',phone:'2025550147',
+  summary:'Computer science student who builds accessible projects in HTML, CSS and JavaScript. Interested in testing interfaces and making study tools easier to use.',
+  technicalSkills:'HTML, CSS, JavaScript, Git',softSkills:'Communication, teamwork',
+  tools:'GitHub, browser developer tools',achievements:'Built a fictional practice quiz for a coursework demonstration.'
+ };
+ if(new URL(location.href).searchParams.get('example')==='1' && fields.every(id=>!$(id).value.trim())){
+  for(const [key,value] of Object.entries(fictitious))if($(key))$(key).value=value;
+  say('Fictional sample loaded in this tab. Nothing was saved. Choose a template and preview the result.');
+ }
+ buildStatus();
+})();
