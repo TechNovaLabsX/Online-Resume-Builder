@@ -1830,6 +1830,18 @@ select:focus {
         box-shadow: none;
     }
 
+    .resume-preview .resume-print-empty {
+        display: none !important;
+    }
+
+    .resume-preview .contact-info {
+        column-gap: 14px;
+    }
+
+    .resume-preview .contact-info span::after {
+        content: none !important;
+    }
+
     .resume-section {
         break-inside: avoid;
     }

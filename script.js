@@ -772,6 +772,32 @@ document.addEventListener("DOMContentLoaded", function () {
             languages || "-";
 
 
+        // Keep editor hints in the on-screen preview, not in a submitted résumé.
+        const printSections = {
+            previewName: fullName,
+            previewJobTitle: jobTitle,
+            previewEmail: email,
+            previewPhone: phone,
+            previewAddress: address,
+            previewSummarySection: summary,
+            previewSkillsSection: technicalSkills || softSkills || tools,
+            previewEducationSection: document.querySelector("#previewEducation .education-preview-item"),
+            previewProjectsSection: document.querySelector("#previewProjects .project-preview-item"),
+            previewCertificationsSection: document.querySelector("#previewCertifications .certification-preview-item"),
+            previewAchievementsSection: achievements,
+            previewLanguagesSection: languages
+        };
+        for (const [id, value] of Object.entries(printSections)) {
+            document.getElementById(id).classList.toggle("resume-print-empty", !value);
+        }
+        for (const [id, value] of Object.entries({
+            previewTechnicalSkills: technicalSkills,
+            previewSoftSkills: softSkills,
+            previewTools: tools
+        })) {
+            document.getElementById(id).parentElement.classList.toggle("resume-print-empty", !value);
+        }
+
         /*
          * Scroll to preview
          */
@@ -935,13 +961,13 @@ document.addEventListener("DOMContentLoaded", function () {
             const educationHTML = `
                 <div class="education-preview-item">
 
-                    <h4>
+                    <h4 class="${degree ? '' : 'resume-print-empty'}">
                         ${escapeHTML(
                             degree || "Degree / Course"
                         )}
                     </h4>
 
-                    <div class="institution">
+                    <div class="institution${institution ? '' : ' resume-print-empty'}">
                         ${escapeHTML(
                             institution || "Institution"
                         )}
@@ -1044,7 +1070,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const projectHTML = `
                 <div class="project-preview-item">
 
-                    <h4>
+                    <h4 class="${title ? '' : 'resume-print-empty'}">
                         ${escapeHTML(
                             title || "Project"
                         )}
@@ -1183,7 +1209,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const certificationHTML = `
                 <div class="certification-preview-item">
 
-                    <h4>
+                    <h4 class="${name ? '' : 'resume-print-empty'}">
                         ${escapeHTML(
                             name || "Certification"
                         )}
